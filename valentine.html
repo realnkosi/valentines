@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💌 A Special Question</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Animated hearts background */
+        .hearts-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 20px;
+            animation: float-up 8s infinite ease-in;
+            opacity: 0;
+        }
+
+        @keyframes float-up {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* Envelope Container */
+        .envelope-container {
+            position: relative;
+            z-index: 10;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            perspective: 1000px;
+        }
+
+        .envelope-container:hover {
+            transform: scale(1.05) translateY(-10px);
+        }
+
+        .envelope {
+            width: 320px;
+            height: 220px;
+            position: relative;
+            transition: all 0.6s ease;
+        }
+
+        /* Envelope body */
+        .envelope-back {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #ff8fb3 0%, #ff6b9d 50%, #ff4d88 100%);
+            position: relative;
+            box-shadow: 0 25px 70px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        /* Front rectangle part of envelope */
+        .envelope-back::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                linear-gradient(135deg, transparent 48%, rgba(255, 255, 255, 0.1) 48%, rgba(255, 255, 255, 0.1) 52%, transparent 52%),
+                linear-gradient(45deg, transparent 48%, rgba(0, 0, 0, 0.05) 48%, rgba(0, 0, 0, 0.05) 52%, transparent 52%);
+        }
+
+        /* Top triangular flap */
+        .envelope-flap {
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 110px solid #ffb3d1;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transform-origin: bottom center;
+            transition: transform 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 5;
+            filter: drop-shadow(0 -5px 15px rgba(0, 0, 0, 0.2));
+        }
+
+        /* Flap shading */
+        .envelope-flap::before {
+            content: '';
+            position: absolute;
+            top: -110px;
+            left: -160px;
+            width: 0;
+            height: 0;
+            border-left: 160px solid transparent;
+            border-right: 160px solid transparent;
+            border-top: 110px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .envelope.open .envelope-flap {
+            transform: rotateX(-180deg) translateY(-20px);
+        }
+
+        /* Bottom flap shadows for depth */
+        .envelope-back::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 160px solid rgba(0, 0, 0, 0.15);
+            border-right: 160px solid transparent;
+            border-bottom: 110px solid transparent;
+        }
+
+        /* Letter peeking out */
+        .letter-peek {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 260px;
+            height: 160px;
+            background: linear-gradient(to bottom, #fff 0%, #f8f8f8 100%);
+            border-radius: 8px 8px 0 0;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
+            z-index: 3;
+            transition: all 0.8s ease;
+        }
+
+        .envelope.open .letter-peek {
+            top: -20px;
+        }
+
+        /* Heart seal */
+        .heart-seal {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 48px;
+            z-index: 7;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.1); }
+        }
+
+        .click-me-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Pacifico', cursive;
+            font-size: 28px;
+            color: white;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.4);
+            z-index: 8;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            background: rgba(255, 107, 157, 0.3);
+            padding: 12px 24px;
+            border-radius: 30px;
+            backdrop-filter: blur(5px);
+        }
+
+        /* Card */
+        .card {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 500px;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 30px 90px rgba(0, 0, 0, 0.4);
+            z-index: 100;
+            opacity: 0;
+            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .card.show {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+
+        .cat-image {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 30px;
+            display: block;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 5px solid #ff6b9d;
+            box-shadow: 0 10px 30px rgba(255, 107, 157, 0.3);
+        }
+
+        .question {
+            font-family: 'Pacifico', cursive;
+            font-size: 36px;
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 40px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            align-items: center;
+            position: relative;
+            height: 120px;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 20px 60px;
+            font-size: 28px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s ease;
+            font-family: 'Quicksand', sans-serif;
+        }
+
+        .btn-yes:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn-no {
+            background: #e0e0e0;
+            color: #666;
+            border: 2px dashed #999;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 400;
+            border-radius: 8px;
+            cursor: pointer;
+            position: fixed;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            z-index: 150;
+        }
+
+        .btn-no:hover {
+            background: #d0d0d0;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #f0f;
+            position: absolute;
+            animation: confetti-fall 3s linear forwards;
+            z-index: 1000;
+        }
+
+        @keyframes confetti-fall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Success GIF overlay */
+        .success-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .success-overlay.show {
+            display: flex;
+        }
+
+        .success-gif {
+            max-width: 80%;
+            max-height: 80%;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating hearts background -->
+    <div class="hearts-bg" id="heartsBackground"></div>
+
+    <!-- Envelope -->
+    <div class="envelope-container" id="envelopeContainer">
+        <div class="envelope" id="envelope">
+            <div class="envelope-back"></div>
+            <div class="letter-peek"></div>
+            <div class="envelope-flap"></div>
+            <div class="heart-seal">💌</div>
+            <div class="click-me-text">Click Me!</div>
+        </div>
+    </div>
+
+    <!-- Card -->
+    <div class="card" id="card">
+        <img src="https://cataas.com/cat/cute" alt="Cute Cat" class="cat-image">
+        <div class="question">N<br>Will you be my Valentine? 💕</div>
+        <div class="buttons-container" id="buttonsContainer">
+            <button class="btn-yes" id="btnYes">Yes! 💖</button>
+            <button class="btn-no" id="btnNo">No</button>
+        </div>
+    </div>
+
+    <!-- Success overlay -->
+    <div class="success-overlay" id="successOverlay">
+        <img src="https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWxvYTNwM2dvaXdxNmM3NzU3dTJzbmd5NmplMnh2amJvdjU2MDlkeiZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/D9j761FH8SYJLyW9WO/giphy.gif" alt="Celebration" class="success-gif">
+    </div>
+
+    <!-- Audio -->
+        <audio id="clapSound" preload="auto">
+            <source src="woohoo.mp3" type="audio/mpeg">
+        </audio>
+
+
+    <script>
+        // Analytics - Configure this with your Google Sheets Web App URL
+        const ANALYTICS_URL = 'https://script.google.com/macros/s/AKfycbz09s6jJvbBlPnpbD4hNvyGB-4xZUUUgz0F3BihggIJD-jU_b7IYjW9n5PsbsgAtk8/exec';
+        
+        let noHoverCount = 0;
+        let pageOpened = false;
+
+        // Send analytics
+        async function sendAnalytics(event, data = {}) {
+            try {
+                // Only send if URL is configured
+                if (ANALYTICS_URL && ANALYTICS_URL !== 'YOUR_GOOGLE_SHEETS_WEB_APP_URL_HERE') {
+                    await fetch(ANALYTICS_URL, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            event: event,
+                            timestamp: new Date().toISOString(),
+                            ...data
+                        })
+                    });
+                }
+                console.log('Analytics:', event, data);
+            } catch (error) {
+                console.error('Analytics error:', error);
+            }
+        }
+
+        // Track page open
+        if (!pageOpened) {
+            sendAnalytics('page_opened');
+            pageOpened = true;
+        }
+
+        // Create floating hearts
+        function createFloatingHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.textContent = '💕';
+            heart.style.left = Math.random() * 100 + '%';
+            heart.style.animationDelay = Math.random() * 5 + 's';
+            heart.style.fontSize = (Math.random() * 20 + 15) + 'px';
+            document.getElementById('heartsBackground').appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 8000);
+        }
+
+        // Generate hearts continuously
+        setInterval(createFloatingHeart, 800);
+
+        // Envelope click
+        const envelopeContainer = document.getElementById('envelopeContainer');
+        const envelope = document.getElementById('envelope');
+        const card = document.getElementById('card');
+
+        envelopeContainer.addEventListener('click', () => {
+            envelope.classList.add('open');
+            setTimeout(() => {
+                envelopeContainer.style.display = 'none';
+                card.classList.add('show');
+            }, 600);
+        });
+
+        // No button fleeing behavior with proximity detection
+        const btnNo = document.getElementById('btnNo');
+        const FLEE_DISTANCE = 100; // pixels proximity to trigger flee
+        
+        // Set initial position
+        function setInitialNoButtonPosition() {
+            const cardRect = card.getBoundingClientRect();
+            btnNo.style.left = (cardRect.left + cardRect.width - 150) + 'px';
+            btnNo.style.top = (cardRect.top + cardRect.height - 100) + 'px';
+        }
+
+        // Wait for card to show, then position button
+        setTimeout(setInitialNoButtonPosition, 100);
+
+        function getDistance(x1, y1, x2, y2) {
+            return Math.sqrt(Math.pow(x2 - x1, 2) + Math.pow(y2 - y1, 2));
+        }
+
+        function moveNoButtonAway(mouseX, mouseY) {
+            const btnRect = btnNo.getBoundingClientRect();
+            const btnCenterX = btnRect.left + btnRect.width / 2;
+            const btnCenterY = btnRect.top + btnRect.height / 2;
+            
+            // Calculate distance from mouse to button center
+            const distance = getDistance(mouseX, mouseY, btnCenterX, btnCenterY);
+            
+            // If mouse is too close, move button away
+            if (distance < FLEE_DISTANCE) {
+                // Calculate direction away from mouse
+                const angle = Math.atan2(btnCenterY - mouseY, btnCenterX - mouseX);
+                
+                // Move button in opposite direction
+                const moveDistance = 150;
+                let newX = btnCenterX + Math.cos(angle) * moveDistance - btnRect.width / 2;
+                let newY = btnCenterY + Math.sin(angle) * moveDistance - btnRect.height / 2;
+                
+                // Keep button on screen
+                const margin = 20;
+                newX = Math.max(margin, Math.min(window.innerWidth - btnRect.width - margin, newX));
+                newY = Math.max(margin, Math.min(window.innerHeight - btnRect.height - margin, newY));
+                
+                btnNo.style.left = newX + 'px';
+                btnNo.style.top = newY + 'px';
+                
+                // Track hover
+                noHoverCount++;
+                sendAnalytics('no_hovered', { count: noHoverCount });
+            }
+        }
+
+        // Track mouse movement globally
+        document.addEventListener('mousemove', (e) => {
+            if (card.classList.contains('show')) {
+                moveNoButtonAway(e.clientX, e.clientY);
+            }
+        });
+
+        // Also handle touch for mobile
+        document.addEventListener('touchmove', (e) => {
+            if (card.classList.contains('show') && e.touches.length > 0) {
+                moveNoButtonAway(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        });
+
+        // Yes button
+        const btnYes = document.getElementById('btnYes');
+        const successOverlay = document.getElementById('successOverlay');
+        const clapSound = document.getElementById('clapSound');
+
+        function createConfetti() {
+            const colors = ['#ff6b9d', '#667eea', '#764ba2', '#ffa4c4', '#ffd700', '#ff69b4'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    confetti.style.width = Math.random() * 10 + 5 + 'px';
+                    confetti.style.height = confetti.style.width;
+                    confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 20);
+            }
+        }
+
+        btnYes.addEventListener('click', () => {
+            // Send analytics
+            sendAnalytics('yes_clicked');
+            
+            // Play clapping sound
+            clapSound.play().catch(e => console.log('Audio play failed:', e));
+            
+            // Show success overlay
+            successOverlay.classList.add('show');
+            
+            // Create confetti every second
+            createConfetti();
+            const confettiInterval = setInterval(createConfetti, 1000);
+            
+            // Stop after 10 seconds
+            setTimeout(() => {
+                clearInterval(confettiInterval);
+            }, 10000);
+        });
+
+        // Close overlay on click
+        successOverlay.addEventListener('click', () => {
+            successOverlay.classList.remove('show');
+        });
+    </script>
+</body>
+</html>
